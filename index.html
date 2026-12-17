@@ -3,2563 +3,683 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pericos Pollos - POS y Control Integral</title>
+  <title>Pericos Pollos - POS, Cocina y Caja</title>
   <style>
-    /* =====================================================================
-       VARIABLES Y ESTILOS BASE (100% CSS INTEGRADO, SIN DEPENDENCIAS)
-       ===================================================================== */
     :root {
-      --primary: #ea580c;
-      --primary-dark: #c2410c;
-      --red: #dc2626;
-      --amber: #f59e0b;
-      --amber-light: #fef3c7;
+      --primary: #d97706;
+      --primary-dark: #b45309;
       --bg: #f8fafc;
-      --bg-warm: #fff7ed;
       --card: #ffffff;
-      --dark: #0f172a;
-      --dark-soft: #1e293b;
-      --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
+      --border: #e2e8f0;
       --success: #16a34a;
-      --success-bg: #dcfce7;
       --danger: #dc2626;
-      --danger-bg: #fee2e2;
       --info: #2563eb;
-      --info-bg: #dbeafe;
-      --radius: 14px;
-      --radius-sm: 10px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: .15s; }
+    button:active { transform: scale(0.98); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; outline: none; background: #fff;
     }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, var(--bg-warm) 0%, var(--bg) 280px);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.4;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     .hidden { display: none !important; }
 
-    /* =====================================================================
-       TOAST / NOTIFICACIONES
-       ===================================================================== */
-    #toast-container {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 2000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
+    /* Login */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(135deg, #fff7ed, #fef3c7);
     }
-
-    .toast {
-      background: var(--dark);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: var(--shadow-lg);
-      border-left: 4px solid var(--amber);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      animation: slideIn 0.2s ease;
-    }
-
-    .toast.error {
-      background: var(--danger);
-      border-left-color: #fecaca;
-    }
-
-    .toast.success {
-      background: var(--dark);
-      border-left-color: var(--success);
-    }
-
-    @keyframes slideIn {
-      from { transform: translateX(30px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    /* =====================================================================
-       PANTALLA DE INICIO DE SESIÓN (LOGIN)
-       ===================================================================== */
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at top, #7c2d12 0%, #0f172a 68%);
-    }
-
     .login-card {
-      background: var(--card);
-      width: 100%;
-      max-width: 480px;
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid rgba(255,255,255,0.2);
+      width: 100%; max-width: 390px; background: var(--card); border-radius: 20px;
+      padding: 28px; box-shadow: 0 20px 40px rgba(15,23,42,.08); border: 1px solid #fde68a;
     }
+    .brand { text-align: center; margin-bottom: 20px; }
+    .brand h1 { margin: 0; font-size: 26px; color: var(--primary-dark); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .btn-primary { background: var(--primary); color: #fff; padding: 12px 16px; width: 100%; font-size: 15px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; padding: 10px 14px; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 10px 14px; }
+    .btn-info { background: var(--info); color: #fff; padding: 10px 14px; }
+    .btn-ghost { background: #f1f5f9; color: var(--text); padding: 10px 14px; }
+    .hint { margin-top: 14px; font-size: 12px; color: var(--muted); background: #f8fafc; padding: 10px; border-radius: 10px; }
 
-    .login-brand {
-      text-align: center;
-      margin-bottom: 20px;
+    /* App Layout */
+    header {
+      background: #1e293b; color: #fff; padding: 12px 18px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-
-    .brand-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--amber) 0%, var(--primary) 55%, var(--red) 100%);
-      color: #fff;
-      font-size: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
-      box-shadow: 0 10px 20px rgba(234, 88, 12, 0.35);
+    .header-title { font-size: 18px; font-weight: 800; color: #fbbf24; }
+    .header-user { font-size: 13px; color: #cbd5e1; }
+    nav {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px;
+      background: #fff; border-bottom: 1px solid var(--border);
     }
+    nav button { padding: 9px 14px; background: #f1f5f9; color: #334155; font-size: 14px; }
+    nav button.active { background: var(--primary); color: #fff; }
+    main { max-width: 1200px; margin: 0 auto; padding: 18px; }
 
-    .login-brand h1 {
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      color: var(--dark);
-    }
-
-    .login-brand h1 span {
-      color: var(--primary);
-    }
-
-    .login-brand p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .user-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .user-card {
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: left;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .user-card:hover {
-      border-color: var(--amber);
-      background: var(--bg-warm);
-    }
-
-    .user-card.selected {
-      border-color: var(--primary);
-      background: var(--bg-warm);
-      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
-    }
-
-    .user-card-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--dark);
-    }
-
-    .user-card-role {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      display: inline-block;
-      width: fit-content;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .role-admin { background: var(--amber-light); color: #92400e; }
-    .role-cajero { background: #e2e8f0; color: #334155; }
-
-    .pin-section {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .pin-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .pin-input {
-      width: 100%;
-      padding: 12px;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 10px;
-      text-align: center;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      color: var(--dark);
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .pin-input:focus {
-      border-color: var(--primary);
-    }
-
-    .numpad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .numpad button {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--dark);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-    }
-
-    .numpad button:hover {
-      background: var(--bg-warm);
-      border-color: var(--amber);
-    }
-
-    .numpad button.num-action {
-      font-size: 13px;
-      background: #f1f5f9;
-      color: var(--muted);
-    }
-
-    .login-error {
-      color: var(--danger);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 8px;
-      min-height: 16px;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--red) 100%);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.28);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.06);
-    }
-
-    .btn-dark {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--dark);
-      color: var(--amber);
-      font-size: 12px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-secondary {
-      padding: 9px 13px;
-      border-radius: 10px;
-      background: #f1f5f9;
-      color: var(--dark);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-secondary:hover {
-      background: #e2e8f0;
-    }
-
-    .btn-success {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--success);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .btn-danger-soft {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: var(--danger-bg);
-      color: var(--danger);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .login-hint {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 12px;
-    }
-
-    /* =====================================================================
-       ENCABEZADO Y NAVEGACIÓN PRINCIPAL
-       ===================================================================== */
-    .topbar {
-      background: var(--dark);
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
-    }
-
-    .topbar-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .topbar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .topbar-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--amber), var(--primary), var(--red));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .topbar-title {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-      line-height: 1.1;
-    }
-
-    .topbar-title span {
-      color: var(--amber);
-    }
-
-    .topbar-sub {
-      font-size: 11px;
-      color: #94a3b8;
-    }
-
-    .topbar-user {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .user-pill {
-      background: var(--dark-soft);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 6px 10px;
-      text-align: right;
-    }
-
-    .user-pill strong {
-      display: block;
-      font-size: 12px;
-      color: #fff;
-      line-height: 1.1;
-    }
-
-    .user-pill small {
-      font-size: 10px;
-      color: var(--amber);
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .btn-logout {
-      background: #334155;
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-logout:hover {
-      background: var(--danger);
-    }
-
-    .nav-bar {
-      background: #020617;
-      border-top: 1px solid #1e293b;
-      overflow-x: auto;
-    }
-
-    .nav-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 6px 12px;
-      display: flex;
-      gap: 6px;
-    }
-
-    .nav-btn {
-      color: #cbd5e1;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-btn:hover {
-      background: #1e293b;
-      color: #fff;
-    }
-
-    .nav-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.35);
-    }
-
-    .nav-badge {
-      background: rgba(0, 0, 0, 0.25);
-      padding: 2px 6px;
-      border-radius: 999px;
-      font-size: 10px;
-    }
-
-    .nav-badge.alert {
-      background: var(--red);
-      color: #fff;
-    }
-
-    /* =====================================================================
-       CONTENEDOR PRINCIPAL Y TARJETAS
-       ===================================================================== */
-    .main-container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .grid-pos { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid-pos { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 16px;
     }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* =====================================================================
-       MÓDULO POS (GRID DE 2 COLUMNAS EN PC, 1 EN MÓVIL)
-       ===================================================================== */
-    .pos-layout {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .pref-box {
-      background: var(--bg-warm);
-      border: 1px solid #fed7aa;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .pref-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pref-label {
-      font-size: 11px;
-      font-weight: 900;
-      text-transform: uppercase;
-      color: #9a3412;
-      letter-spacing: 0.4px;
-    }
-
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .chip {
-      padding: 6px 11px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid #fdba74;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--dark);
-    }
-
-    .chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .chip.active-dark {
-      background: var(--dark);
-      border-color: var(--dark);
-      color: var(--amber);
-    }
-
-    .cat-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .cat-tab {
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      background: #f1f5f9;
-      color: var(--muted);
-    }
-
-    .cat-tab.active {
-      background: var(--dark);
-      color: var(--amber);
-    }
-
+    .card h2, .card h3 { margin: 0 0 12px; }
     .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-    }
-
-    .product-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      text-align: left;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 122px;
-      position: relative;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-    }
-
-    .product-card:hover {
-      border-color: var(--primary);
-      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.14);
-      transform: translateY(-2px);
-    }
-
-    .product-card.featured {
-      background: linear-gradient(145deg, #ea580c 0%, #dc2626 100%);
-      color: #fff;
-      border: none;
-    }
-
-    .product-card.featured.tier-16 {
-      background: linear-gradient(145deg, #f59e0b 0%, #ea580c 100%);
-    }
-
-    .product-card.featured.tier-25 {
-      background: linear-gradient(145deg, #dc2626 0%, #991b1b 100%);
-    }
-
-    .product-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .product-cat {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      opacity: 0.75;
-    }
-
-    .product-price {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--primary);
-      background: var(--bg-warm);
-      padding: 3px 8px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .product-card.featured .product-price {
-      background: #fff;
-      color: var(--dark);
-    }
-
-    .product-name {
-      font-size: 14px;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 4px;
-    }
-
-    .product-desc {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.3;
-    }
-
-    .product-card.featured .product-desc {
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .product-qty-badge {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: var(--dark);
-      color: var(--amber);
-      font-size: 12px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #fff;
-    }
-
-    /* CARRITO LATERAL */
-    .cart-card {
-      padding: 0;
-      overflow: hidden;
-      position: sticky;
-      top: 120px;
-    }
-
-    .cart-header {
-      background: var(--dark);
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cart-header h2 {
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .cart-count {
-      background: #1e293b;
-      color: var(--amber);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .cart-body {
-      padding: 14px 16px;
-    }
-
-    .toggle-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .toggle-btn {
-      padding: 9px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .toggle-btn.active-dark {
-      background: var(--dark);
-      border-color: var(--dark);
-      color: var(--amber);
-    }
-
-    .toggle-btn.active-orange {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .toggle-btn.active-green {
-      background: var(--success);
-      border-color: var(--success);
-      color: #fff;
-    }
-
-    .toggle-btn.active-blue {
-      background: var(--info);
-      border-color: var(--info);
-      color: #fff;
-    }
-
-    .cart-items {
-      max-height: 280px;
-      overflow-y: auto;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin: 10px 0;
-    }
-
-    .cart-empty {
-      text-align: center;
-      padding: 26px 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .cart-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .cart-row:last-child {
-      border-bottom: none;
-    }
-
-    .cart-item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .cart-item-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--dark);
-    }
-
-    .cart-item-meta {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: var(--dark);
-      font-weight: 900;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qty-btn:hover { background: #e2e8f0; }
-
-    .qty-val {
-      min-width: 20px;
-      text-align: center;
-      font-weight: 900;
-      font-size: 13px;
-    }
-
-    .cart-item-total {
-      min-width: 68px;
-      text-align: right;
-      font-weight: 900;
-      font-size: 13px;
-      color: var(--dark);
-    }
-
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 10px 0 12px;
-    }
-
-    .total-row span {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .total-row strong {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--dark);
-    }
-
-    .cash-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0 12px;
-    }
-
-    .cash-input-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .cash-input-row label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--dark);
-    }
-
-    .input-field {
-      padding: 9px 11px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--dark);
-      background: #fff;
-      width: 100%;
-      outline: none;
-    }
-
-    .input-field:focus {
-      border-color: var(--primary);
-    }
-
-    .input-money {
-      width: 130px;
-      text-align: right;
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .quick-bills {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin-bottom: 8px;
-    }
-
-    .bill-btn {
-      padding: 6px 2px;
-      border-radius: 7px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--dark);
-    }
-
-    .bill-btn:hover {
-      background: var(--amber-light);
-      border-color: var(--amber);
-    }
-
-    .bill-btn.exact {
-      background: var(--amber-light);
-      border-color: var(--amber);
-      color: #92400e;
-    }
-
-    .change-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .text-success { color: var(--success); }
-    .text-danger { color: var(--danger); }
-    .text-muted { color: var(--muted); }
-    .text-primary { color: var(--primary); }
-
-    /* =====================================================================
-       KPIs, TABLAS Y FORMULARIOS (CAJA, INVENTARIO, MENÚ, ROLES)
-       ===================================================================== */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .kpi-card.dark {
-      background: var(--dark);
-      color: #fff;
-      border-color: var(--dark);
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.4px;
-    }
-
-    .kpi-card.dark .kpi-label {
-      color: #94a3b8;
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 900;
-      margin: 6px 0 2px;
-      color: var(--dark);
-    }
-
-    .kpi-card.dark .kpi-value {
-      color: var(--amber);
-    }
-
-    .kpi-note {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1.5fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th {
-      text-align: left;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 10px 8px;
-      border-bottom: 2px solid var(--border);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 10px 8px;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-
-    tr:hover td {
-      background: #f8fafc;
-    }
-
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+    }
+    .prod-btn {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+      padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 4px;
+    }
+    .prod-btn:hover { border-color: var(--primary); background: #fef3c7; }
+    .prod-name { font-weight: 700; font-size: 14px; color: #1e293b; }
+    .prod-price { font-weight: 800; color: var(--primary-dark); font-size: 15px; }
+
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--border); gap: 8px; font-size: 14px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-controls button { padding: 4px 9px; background: #e2e8f0; color: #0f172a; }
+    .total-box {
+      display: flex; justify-content: space-between; font-size: 20px; font-weight: 800;
+      padding: 12px 0; border-top: 2px solid var(--border); margin-top: 8px;
+    }
+    .quick-money { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .quick-money button { padding: 6px 10px; background: #f1f5f9; font-size: 13px; }
+    .change-box {
+      padding: 10px 12px; border-radius: 10px; background: #f0fdf4;
+      color: #166534; font-weight: 700; margin-bottom: 12px;
+    }
+
+    /* Cocina */
+    .kitchen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .order-card {
+      background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .order-card.pendiente { border-color: #f59e0b; background: #fffbeb; }
+    .order-card.preparando { border-color: #3b82f6; background: #eff6ff; }
+    .order-card.listo { border-color: #22c55e; background: #f0fdf4; opacity: 0.85; }
     .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
     }
+    .badge.pendiente { background: #fef3c7; color: #92400e; }
+    .badge.preparando { background: #dbeafe; color: #1e40af; }
+    .badge.listo { background: #dcfce7; color: #166534; }
 
-    .badge-green { background: var(--success-bg); color: #166534; }
-    .badge-red { background: var(--danger-bg); color: #991b1b; }
-    .badge-blue { background: var(--info-bg); color: #1e40af; }
-    .badge-amber { background: var(--amber-light); color: #92400e; }
-    .badge-gray { background: #e2e8f0; color: #334155; }
-
-    .form-grid {
-      display: grid;
-      gap: 10px;
-    }
-
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-
-    .diff-alert {
-      margin-top: 10px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .diff-ok { background: var(--success-bg); color: #166534; }
-    .diff-over { background: var(--info-bg); color: #1e40af; }
-    .diff-short { background: var(--danger-bg); color: #991b1b; }
-
-    .user-list-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      background: #f8fafc;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    /* =====================================================================
-       MODALES Y TICKET IMPRIMIBLE
-       ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.68);
-      z-index: 1500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: var(--shadow-lg);
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h3 {
-      font-size: 17px;
-      font-weight: 900;
-    }
-
-    .ticket-paper {
-      font-family: "Courier New", Courier, monospace;
-      font-size: 13px;
-      color: #000;
-    }
-
-    .ticket-center {
-      text-align: center;
-      border-bottom: 1px dashed #94a3b8;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-    }
-
-    .ticket-line {
-      display: flex;
-      justify-content: space-between;
-      margin: 4px 0;
-    }
-
-    .ticket-sep {
-      border-top: 1px dashed #94a3b8;
-      margin: 10px 0;
-    }
-
-    /* =====================================================================
-       RESPONSIVO (MÓVIL Y TABLET)
-       ===================================================================== */
-    @media (max-width: 980px) {
-      .pos-layout,
-      .two-col {
-        grid-template-columns: 1fr;
-      }
-      .cart-card {
-        position: static;
-      }
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 560px) {
-      .main-container {
-        padding: 10px;
-      }
-      .kpi-grid {
-        grid-template-columns: 1fr;
-      }
-      .user-pill {
-        display: none;
-      }
-      .products-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .quick-bills {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .form-row-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* ESTILOS DE IMPRESIÓN SOLO PARA EL TICKET */
-    @media print {
-      body * { visibility: hidden; }
-      #printable-ticket, #printable-ticket * { visibility: visible; }
-      #printable-ticket {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100%;
-        box-shadow: none;
-        padding: 10px;
-      }
-      .no-print { display: none !important; }
-    }
+    /* Tablas */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: #475569; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
-  <div id="toast-container"></div>
-  <div id="app"></div>
-  <div id="modal-root"></div>
 
-  <script>
-    // =========================================================================
-    // DATOS INICIALES - PERICOS POLLOS (BOLIVIA - BS)
-    // =========================================================================
-    const INITIAL_USERS = [
-      { id: 'u-1', name: 'Iber', username: 'iber', pin: '1234', role: 'ADMIN' },
-      { id: 'u-2', name: 'Victor', username: 'victor', pin: '1234', role: 'ADMIN' },
-      { id: 'u-3', name: 'Pati', username: 'pati', pin: '1234', role: 'ADMIN' },
-      { id: 'u-4', name: 'Victor (Cajero)', username: 'cajero_victor', pin: '1111', role: 'CAJERO' }
-    ];
+  <!-- LOGIN -->
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <h1>🍗 Pericos Pollos</h1>
+        <p>Sistema de Ventas, Cocina y Caja</p>
+      </div>
+      <div class="field">
+        <label>Usuario</label>
+        <input id="login-user" type="text" placeholder="Ej: iber, victor, pati, cajero_victor, cocinera" />
+      </div>
+      <div class="field">
+        <label>PIN</label>
+        <input id="login-pin" type="password" inputmode="numeric" placeholder="Ingresa tu PIN" />
+      </div>
+      <button class="btn-primary" onclick="iniciarSesion()">Ingresar</button>
+      <div id="login-error" style="color:#dc2626; font-size:13px; margin-top:10px; text-align:center;"></div>
+      <div class="hint">
+        <strong>Accesos rápidos:</strong><br/>
+        • Admins (<code>1234</code>): <code>iber</code>, <code>victor</code>, <code>pati</code><br/>
+        • Cajero (<code>1111</code>): <code>cajero_victor</code><br/>
+        • Cocinera (<code>2222</code>): <code>cocinera</code>
+      </div>
+    </div>
+  </div>
 
-    const INITIAL_MENU = [
-      // POLLOS
-      { id: 'p-16', name: 'Pollo Económico (1/8)', price: 16, category: 'Pollos', desc: '1/8 pollo + arroz + papas + ensalada', featured: true, tier: 'tier-16', active: true, recipe: [{ invId: 'inv-1', qty: 0.125 }, { invId: 'inv-2', qty: 0.25 }, { invId: 'inv-3', qty: 0.15 }, { invId: 'inv-6', qty: 1 }] },
-      { id: 'p-18', name: 'Pollo Cuarto / Clásico', price: 18, category: 'Pollos', desc: '1/4 pollo + arroz + papas + ensalada', featured: true, tier: 'tier-18', active: true, recipe: [{ invId: 'inv-1', qty: 0.25 }, { invId: 'inv-2', qty: 0.35 }, { invId: 'inv-3', qty: 0.2 }, { invId: 'inv-6', qty: 1 }] },
-      { id: 'p-25', name: 'Pollo Especial / Medio', price: 25, category: 'Pollos', desc: '1/2 pollo + papas grandes + arroz + ensalada', featured: true, tier: 'tier-25', active: true, recipe: [{ invId: 'inv-1', qty: 0.5 }, { invId: 'inv-2', qty: 0.5 }, { invId: 'inv-3', qty: 0.25 }, { invId: 'inv-6', qty: 1 }] },
-      { id: 'p-48', name: 'Pollo Entero Familiar', price: 48, category: 'Pollos', desc: '1 pollo entero + 4 arroz + papas familiares + llajwa', featured: false, active: true, recipe: [{ invId: 'inv-1', qty: 1 }, { invId: 'inv-2', qty: 1.2 }, { invId: 'inv-3', qty: 0.8 }, { invId: 'inv-6', qty: 2 }] },
-      { id: 'p-20', name: 'Pipocas de Pollo', price: 20, category: 'Pollos', desc: 'Pechuga crocante en trozos + papas + salsas', featured: false, active: true, recipe: [{ invId: 'inv-1', qty: 0.25 }, { invId: 'inv-2', qty: 0.3 }, { invId: 'inv-6', qty: 1 }] },
+  <!-- APP -->
+  <div id="app-screen" class="hidden">
+    <header>
+      <div>
+        <div class="header-title">🍗 Pericos Pollos</div>
+        <div class="header-user" id="user-info"></div>
+      </div>
+      <button class="btn-ghost" onclick="cerrarSesion()">Cerrar sesión</button>
+    </header>
 
-      // GUARNICIONES / EXTRAS
-      { id: 'e-papas', name: 'Porción de Papas', price: 6, category: 'Guarniciones/Extras', desc: 'Papas fritas crocantes', active: true, recipe: [{ invId: 'inv-2', qty: 0.35 }, { invId: 'inv-6', qty: 1 }] },
-      { id: 'e-arroz', name: 'Porción de Arroz', price: 5, category: 'Guarniciones/Extras', desc: 'Arroz graneado caliente', active: true, recipe: [{ invId: 'inv-3', qty: 0.25 }] },
-      { id: 'e-ensalada', name: 'Ensalada Fresca', price: 4, category: 'Guarniciones/Extras', desc: 'Lechuga, tomate, cebolla y aderezo', active: true, recipe: [] },
-      { id: 'e-platano', name: 'Plátano Frito', price: 4, category: 'Guarniciones/Extras', desc: '2 unidades doradas', active: true, recipe: [] },
-      { id: 'e-huevo', name: 'Huevo Frito', price: 3, category: 'Guarniciones/Extras', desc: 'Huevo recién frito', active: true, recipe: [] },
-      { id: 'e-salsas', name: 'Salsas / Llajwa / Mayonesa', price: 2, category: 'Guarniciones/Extras', desc: 'Vaso extra de salsa', active: true, recipe: [] },
+    <nav id="main-nav">
+      <button data-tab="pos" onclick="cambiarTab('pos')">🛒 Caja / POS</button>
+      <button data-tab="cocina" onclick="cambiarTab('cocina')">👨‍🍳 Cocina (<span id="count-pendientes">0</span>)</button>
+      <button data-tab="caja" onclick="cambiarTab('caja')">💰 Cierre de Caja</button>
+      <button data-tab="usuarios" onclick="cambiarTab('usuarios')">👥 Usuarios</button>
+    </nav>
 
-      // BEBIDAS
-      { id: 'b-moco', name: 'Refresco / Mocochinchi 500ml', price: 5, category: 'Bebidas', desc: 'Bien frío 500 ml', active: true, recipe: [{ invId: 'inv-8', qty: 1 }] },
-      { id: 'b-600', name: 'Gaseosa 600ml', price: 7, category: 'Bebidas', desc: 'Coca-Cola, Fanta o Sprite', active: true, recipe: [{ invId: 'inv-8', qty: 1 }] },
-      { id: 'b-2l', name: 'Gaseosa 2L', price: 14, category: 'Bebidas', desc: 'Botella familiar fría', active: true, recipe: [{ invId: 'inv-8', qty: 1 }] },
-      { id: 'b-agua', name: 'Agua 600ml', price: 5, category: 'Bebidas', desc: 'Natural o con gas', active: true, recipe: [{ invId: 'inv-8', qty: 1 }] }
-    ];
-
-    const INITIAL_INVENTORY = [
-      { id: 'inv-1', name: 'Pollo Crudo (Enteros)', unit: 'Unid.', stock: 45, min: 15, cost: 24.50 },
-      { id: 'inv-2', name: 'Papa Holandesa', unit: 'Kg', stock: 80, min: 25, cost: 4.50 },
-      { id: 'inv-3', name: 'Arroz Grano de Oro', unit: 'Kg', stock: 50, min: 15, cost: 7.20 },
-      { id: 'inv-4', name: 'Aceite Vegetal', unit: 'Litros', stock: 30, min: 10, cost: 11.50 },
-      { id: 'inv-5', name: 'Condimentos / Aderezo', unit: 'Kg', stock: 12, min: 3, cost: 18.00 },
-      { id: 'inv-6', name: 'Envases Desechables', unit: 'Unid.', stock: 220, min: 50, cost: 0.65 },
-      { id: 'inv-7', name: 'Garrafa GLP (Gas)', unit: 'Garrafas', stock: 4, min: 2, cost: 22.50 },
-      { id: 'inv-8', name: 'Bebidas Surtidas', unit: 'Botellas', stock: 60, min: 15, cost: 4.50 }
-    ];
-
-    const INITIAL_MOVEMENTS = [
-      { id: 'm-1', date: new Date(Date.now() - 14400000).toISOString(), type: 'ENTRADA', itemName: 'Pollo Crudo (Enteros)', qty: 50, unitCost: 24.50, totalCost: 1225, reason: 'Compra inicial avícola', user: 'Iber' }
-    ];
-
-    const INITIAL_ORDERS = [
-      {
-        id: 'PP-1001',
-        date: new Date(Date.now() - 3600000).toISOString(),
-        items: [
-          { name: 'Pollo Cuarto / Clásico', price: 18, qty: 2, cut: 'Pecho/Ala', prep: 'Broaster' },
-          { name: 'Gaseosa 2L', price: 14, qty: 1 }
-        ],
-        total: 50,
-        orderType: 'MESA',
-        tableNumber: 'Mesa 1',
-        paymentMethod: 'EFECTIVO',
-        cashReceived: 100,
-        change: 50,
-        cashier: 'Victor (Cajero)'
-      }
-    ];
-
-    // =========================================================================
-    // UTILIDADES Y PERSISTENCIA
-    // =========================================================================
-    const LS_PREFIX = 'pericos_pollos_v3_';
-
-    function loadLS(key, fallback) {
-      try {
-        const raw = localStorage.getItem(LS_PREFIX + key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    function saveLS() {
-      try {
-        localStorage.setItem(LS_PREFIX + 'users', JSON.stringify(state.users));
-        localStorage.setItem(LS_PREFIX + 'currentUser', JSON.stringify(state.currentUser));
-        localStorage.setItem(LS_PREFIX + 'menu', JSON.stringify(state.menu));
-        localStorage.setItem(LS_PREFIX + 'inventory', JSON.stringify(state.inventory));
-        localStorage.setItem(LS_PREFIX + 'movements', JSON.stringify(state.movements));
-        localStorage.setItem(LS_PREFIX + 'orders', JSON.stringify(state.orders));
-        localStorage.setItem(LS_PREFIX + 'cashOpening', JSON.stringify(state.cashOpening));
-      } catch (e) {
-        console.error('Error guardando datos', e);
-      }
-    }
-
-    const fmtBs = (n) => 'Bs ' + Number(n || 0).toFixed(2);
-    const fmtTime = (iso) => new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
-    const fmtDate = (iso) => new Date(iso).toLocaleString('es-BO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-    function showToast(msg, type = 'success') {
-      const wrap = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'toast ' + type;
-      el.textContent = (type === 'error' ? '⚠️ ' : '✅ ') + msg;
-      wrap.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    // =========================================================================
-    // ESTADO GLOBAL
-    // =========================================================================
-    const state = {
-      users: loadLS('users', INITIAL_USERS),
-      currentUser: loadLS('currentUser', null),
-      menu: loadLS('menu', INITIAL_MENU),
-      inventory: loadLS('inventory', INITIAL_INVENTORY),
-      movements: loadLS('movements', INITIAL_MOVEMENTS),
-      orders: loadLS('orders', INITIAL_ORDERS),
-      cashOpening: loadLS('cashOpening', 200),
-      activeTab: 'pos',
-      // Login
-      loginUserId: 'u-1',
-      loginPin: '',
-      loginError: '',
-      // POS
-      posCategory: 'Pollos',
-      cutPref: 'Sin pref.',
-      prepPref: 'Broaster',
-      cart: [],
-      orderType: 'MESA',
-      tableNumber: 'Mesa 1',
-      paymentMethod: 'EFECTIVO',
-      cashReceived: '',
-      // Caja
-      countedCash: '',
-      // Menú
-      inlinePriceId: null
-    };
-
-    // =========================================================================
-    // CÁLCULOS DE RESUMEN
-    // =========================================================================
-    function getSummary() {
-      const totalSales = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
-      const cashSales = state.orders.filter(o => o.paymentMethod === 'EFECTIVO').reduce((s, o) => s + Number(o.total || 0), 0);
-      const qrSales = state.orders.filter(o => o.paymentMethod === 'QR').reduce((s, o) => s + Number(o.total || 0), 0);
-      const consumedCost = state.movements
-        .filter(m => m.type === 'SALIDA' || m.type === 'VENTA_AUTO')
-        .reduce((s, m) => s + Number(m.totalCost || 0), 0);
-      const stockValue = state.inventory.reduce((s, i) => s + (Number(i.stock) * Number(i.cost)), 0);
-      const expectedCash = Number(state.cashOpening || 0) + cashSales;
-      const estimatedProfit = totalSales - consumedCost;
-      const lowStockCount = state.inventory.filter(i => i.stock <= i.min).length;
-      return { totalSales, cashSales, qrSales, consumedCost, stockValue, expectedCash, estimatedProfit, lowStockCount };
-    }
-
-    // =========================================================================
-    // ACCIONES DE LOGIN
-    // =========================================================================
-    function selectLoginUser(id) {
-      state.loginUserId = id;
-      state.loginPin = '';
-      state.loginError = '';
-      render();
-    }
-
-    function pressPinDigit(d) {
-      if (state.loginPin.length >= 4) return;
-      state.loginPin += d;
-      state.loginError = '';
-      const inp = document.getElementById('login-pin-input');
-      if (inp) inp.value = state.loginPin;
-      const err = document.getElementById('login-error-msg');
-      if (err) err.textContent = '';
-    }
-
-    function clearPin(backspace = false) {
-      state.loginPin = backspace ? state.loginPin.slice(0, -1) : '';
-      const inp = document.getElementById('login-pin-input');
-      if (inp) inp.value = state.loginPin;
-    }
-
-    function handlePinTyping(val) {
-      state.loginPin = val.replace(/\D/g, '').slice(0, 4);
-      const inp = document.getElementById('login-pin-input');
-      if (inp && inp.value !== state.loginPin) inp.value = state.loginPin;
-    }
-
-    function attemptLogin(e) {
-      if (e) e.preventDefault();
-      const user = state.users.find(u => u.id === state.loginUserId) || state.users[0];
-      if (!user) return;
-      if (state.loginPin !== user.pin) {
-        state.loginError = 'PIN incorrecto. Verifica e intenta de nuevo.';
-        const err = document.getElementById('login-error-msg');
-        if (err) err.textContent = state.loginError;
-        return;
-      }
-      state.currentUser = user;
-      state.loginPin = '';
-      state.loginError = '';
-      state.activeTab = 'pos';
-      saveLS();
-      render();
-      showToast('Bienvenido/a, ' + user.name);
-    }
-
-    function logout() {
-      state.currentUser = null;
-      state.loginPin = '';
-      state.loginError = '';
-      saveLS();
-      render();
-    }
-
-    // =========================================================================
-    // ACCIONES DE POS Y CORRECCIÓN CRÍTICA DE INPUTS DE DINERO
-    // =========================================================================
-    function addToCart(productId) {
-      const prod = state.menu.find(m => m.id === productId);
-      if (!prod) return;
-      const isChicken = prod.category === 'Pollos';
-      const cut = isChicken ? state.cutPref : '';
-      const prep = isChicken ? state.prepPref : '';
-      const key = isChicken ? `${prod.id}|${cut}|${prep}` : prod.id;
-
-      const existing = state.cart.find(c => c.key === key);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        state.cart.push({
-          key,
-          productId: prod.id,
-          name: prod.name,
-          price: Number(prod.price),
-          qty: 1,
-          cut,
-          prep
-        });
-      }
-      render();
-    }
-
-    function changeCartQty(key, delta) {
-      const idx = state.cart.findIndex(c => c.key === key);
-      if (idx === -1) return;
-      state.cart[idx].qty += delta;
-      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      render();
-    }
-
-    function clearCart() {
-      state.cart = [];
-      state.cashReceived = '';
-      render();
-    }
-
-    // ACTUALIZACIÓN SIN RE-RENDERIZAR (MANTIENE FOCO Y PERMITE MÚLTIPLES DÍGITOS/DECIMALES)
-    function handleCashInput(val) {
-      state.cashReceived = val;
-      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const num = parseFloat(val);
-      const changeEl = document.getElementById('pos-change-text');
-      const btnEl = document.getElementById('pos-checkout-btn');
-      if (!changeEl) return;
-
-      if (val === '' || isNaN(num)) {
-        changeEl.textContent = fmtBs(0);
-        changeEl.className = 'text-success';
-        if (btnEl) btnEl.disabled = state.cart.length === 0;
-        return;
-      }
-
-      if (num < total) {
-        changeEl.textContent = 'Falta ' + fmtBs(total - num);
-        changeEl.className = 'text-danger';
-        if (btnEl) btnEl.disabled = true;
-      } else {
-        changeEl.textContent = fmtBs(num - total);
-        changeEl.className = 'text-success';
-        if (btnEl) btnEl.disabled = state.cart.length === 0;
-      }
-    }
-
-    function setQuickBill(amount) {
-      state.cashReceived = String(amount);
-      const inp = document.getElementById('pos-cash-input');
-      if (inp) {
-        inp.value = state.cashReceived;
-        inp.focus();
-      }
-      handleCashInput(state.cashReceived);
-    }
-
-    // ACTUALIZACIÓN SIN RE-RENDERIZAR EN ARQUEO DE CAJA
-    function handleCountedCashInput(val) {
-      state.countedCash = val;
-      const box = document.getElementById('cash-diff-container');
-      if (!box) return;
-
-      if (val === '' || isNaN(parseFloat(val))) {
-        box.innerHTML = '';
-        return;
-      }
-
-      const expected = getSummary().expectedCash;
-      const diff = parseFloat(val) - expected;
-      if (Math.abs(diff) < 0.01) {
-        box.innerHTML = `<div class="diff-alert diff-ok"><span>✅ Caja Cuadrada Exacta</span><span>${fmtBs(0)}</span></div>`;
-      } else if (diff > 0) {
-        box.innerHTML = `<div class="diff-alert diff-over"><span>ℹ️ Sobrante en Caja</span><span>+${fmtBs(diff)}</span></div>`;
-      } else {
-        box.innerHTML = `<div class="diff-alert diff-short"><span>⚠️ Faltante en Caja</span><span>${fmtBs(diff)}</span></div>`;
-      }
-    }
-
-    function checkout() {
-      if (state.cart.length === 0) return showToast('Agrega al menos un producto', 'error');
-      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const numericCash = state.cashReceived === '' ? total : parseFloat(state.cashReceived);
-
-      if (state.paymentMethod === 'EFECTIVO' && (isNaN(numericCash) || numericCash < total)) {
-        return showToast('El efectivo recibido es menor al total', 'error');
-      }
-
-      const order = {
-        id: 'PP-' + (1001 + state.orders.length),
-        date: new Date().toISOString(),
-        items: state.cart.map(c => ({ name: c.name, price: c.price, qty: c.qty, cut: c.cut, prep: c.prep })),
-        total,
-        orderType: state.orderType,
-        tableNumber: state.orderType === 'MESA' ? state.tableNumber : 'Para Llevar',
-        paymentMethod: state.paymentMethod,
-        cashReceived: state.paymentMethod === 'EFECTIVO' ? numericCash : total,
-        change: state.paymentMethod === 'EFECTIVO' ? Math.max(0, numericCash - total) : 0,
-        cashier: state.currentUser.name
-      };
-
-      // Descuento automático de inventario según receta
-      state.cart.forEach(cartItem => {
-        const menuProd = state.menu.find(m => m.id === cartItem.productId);
-        if (menuProd && menuProd.recipe && menuProd.recipe.length > 0) {
-          menuProd.recipe.forEach(rec => {
-            const inv = state.inventory.find(i => i.id === rec.invId);
-            if (inv) {
-              const used = Number((rec.qty * cartItem.qty).toFixed(3));
-              inv.stock = Math.max(0, Number((inv.stock - used).toFixed(3)));
-              state.movements.unshift({
-                id: 'm-' + Date.now() + Math.random().toString(36).slice(2, 6),
-                date: new Date().toISOString(),
-                type: 'VENTA_AUTO',
-                itemName: inv.name,
-                qty: used,
-                unitCost: inv.cost,
-                totalCost: Number((used * inv.cost).toFixed(2)),
-                reason: `Venta ${order.id} (${cartItem.qty}x ${cartItem.name})`,
-                user: state.currentUser.name
-              });
-            }
-          });
-        }
-      });
-
-      state.orders.unshift(order);
-      state.cart = [];
-      state.cashReceived = '';
-      saveLS();
-      render();
-      openTicketModal(order);
-      showToast(`Venta ${order.id} registrada (${fmtBs(order.total)})`);
-    }
-
-    // =========================================================================
-    // MODALES: TICKET, MENÚ, INVENTARIO, USUARIOS
-    // =========================================================================
-    function closeModal() {
-      document.getElementById('modal-root').innerHTML = '';
-    }
-
-    function openTicketModal(order) {
-      document.getElementById('modal-root').innerHTML = `
-        <div class="modal-backdrop">
-          <div class="modal-box" id="printable-ticket">
-            <div class="ticket-paper">
-              <div class="ticket-center">
-                <div style="font-size:26px;">🍗</div>
-                <strong style="font-size:18px;">PERICOS POLLOS</strong><br/>
-                <small>El Alto / La Paz - Bolivia</small><br/>
-                <strong>TICKET: ${order.id}</strong><br/>
-                <small>${fmtDate(order.date)}</small>
-              </div>
-              <div class="ticket-line"><span>Entrega:</span><strong>${order.tableNumber}</strong></div>
-              <div class="ticket-line"><span>Atendió:</span><span>${order.cashier}</span></div>
-              <div class="ticket-line"><span>Pago:</span><strong>${order.paymentMethod}</strong></div>
-              <div class="ticket-sep"></div>
-              ${order.items.map(i => `
-                <div class="ticket-line">
-                  <span>${i.qty}x ${i.name}${i.cut ? ` <br/><small>(${i.cut} / ${i.prep})</small>` : ''}</span>
-                  <strong>${fmtBs(i.price * i.qty)}</strong>
-                </div>
-              `).join('')}
-              <div class="ticket-sep"></div>
-              <div class="ticket-line" style="font-size:16px;"><strong>TOTAL:</strong><strong>${fmtBs(order.total)}</strong></div>
-              ${order.paymentMethod === 'EFECTIVO' ? `
-                <div class="ticket-line"><span>Recibido:</span><span>${fmtBs(order.cashReceived)}</span></div>
-                <div class="ticket-line"><span>Cambio:</span><strong>${fmtBs(order.change)}</strong></div>
-              ` : ''}
-              <div class="ticket-center" style="border-bottom:none; margin-top:12px;">
-                <small>¡Gracias por su preferencia!</small>
-              </div>
-            </div>
-            <div class="form-row-2 no-print" style="margin-top:14px;">
-              <button class="btn-secondary" style="justify-content:center;" onclick="window.print()">🖨️ Imprimir</button>
-              <button class="btn-primary" onclick="closeModal()">Listo</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- Gestión de Menú ---
-    function saveInlinePrice(id) {
-      const inp = document.getElementById('inline-price-' + id);
-      const val = parseFloat(inp ? inp.value : '');
-      if (isNaN(val) || val < 0) return showToast('Precio inválido', 'error');
-      const item = state.menu.find(m => m.id === id);
-      if (item) item.price = val;
-      state.inlinePriceId = null;
-      saveLS();
-      render();
-      showToast('Precio actualizado');
-    }
-
-    function toggleMenuActive(id) {
-      const item = state.menu.find(m => m.id === id);
-      if (!item) return;
-      item.active = !item.active;
-      saveLS();
-      render();
-      showToast(`${item.name}: ${item.active ? 'Disponible' : 'Agotado'}`);
-    }
-
-    function deleteMenuItem(id) {
-      state.menu = state.menu.filter(m => m.id !== id);
-      saveLS();
-      render();
-      showToast('Ítem eliminado del menú');
-    }
-
-    function addMenuItem(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-menu-name').value.trim();
-      const price = parseFloat(document.getElementById('new-menu-price').value);
-      const category = document.getElementById('new-menu-cat').value;
-      const desc = document.getElementById('new-menu-desc').value.trim();
-      if (!name || isNaN(price)) return showToast('Completa nombre y precio', 'error');
-      state.menu.push({
-        id: 'p-' + Date.now(),
-        name,
-        price,
-        category,
-        desc: desc || 'Especialidad Pericos Pollos',
-        featured: false,
-        active: true,
-        recipe: []
-      });
-      saveLS();
-      render();
-      showToast(`"${name}" agregado al menú`);
-    }
-
-    // --- Gestión de Inventario ---
-    function openMovementModal(type, invId) {
-      const inv = state.inventory.find(i => i.id === invId) || state.inventory[0];
-      document.getElementById('modal-root').innerHTML = `
-        <div class="modal-backdrop">
-          <div class="modal-box">
-            <div class="modal-header">
-              <h3>${type === 'ENTRADA' ? '➕ Registrar Compra / Entrada' : '➖ Registrar Salida / Merma'}</h3>
-              <button class="btn-secondary" onclick="closeModal()">✕</button>
-            </div>
-            <form class="form-grid" onsubmit="submitMovement(event, '${type}')">
-              <div class="form-group">
-                <label>Insumo / Material</label>
-                <select id="mov-inv" class="input-field">
-                  ${state.inventory.map(i => `<option value="${i.id}" ${i.id === inv.id ? 'selected' : ''}>${i.name} (Stock: ${i.stock} ${i.unit})</option>`).join('')}
-                </select>
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Cantidad</label>
-                  <input id="mov-qty" type="number" step="any" min="0.01" required class="input-field" placeholder="Ej. 10" />
-                </div>
-                <div class="form-group">
-                  <label>Costo Unitario (Bs)</label>
-                  <input id="mov-cost" type="number" step="any" min="0" required class="input-field" value="${inv.cost}" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Motivo / Nota</label>
-                <input id="mov-reason" type="text" class="input-field" placeholder="${type === 'ENTRADA' ? 'Compra mercado / proveedor' : 'Merma o uso interno'}" />
-              </div>
-              <div class="form-row-2" style="margin-top:6px;">
-                <button type="button" class="btn-secondary" style="justify-content:center;" onclick="closeModal()">Cancelar</button>
-                <button type="submit" class="btn-primary">Guardar Movimiento</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function submitMovement(e, type) {
-      e.preventDefault();
-      const invId = document.getElementById('mov-inv').value;
-      const qty = parseFloat(document.getElementById('mov-qty').value);
-      const unitCost = parseFloat(document.getElementById('mov-cost').value) || 0;
-      const reason = document.getElementById('mov-reason').value.trim();
-      const inv = state.inventory.find(i => i.id === invId);
-      if (!inv || isNaN(qty) || qty <= 0) return;
-
-      if (type === 'ENTRADA') {
-        inv.stock = Number((inv.stock + qty).toFixed(3));
-        if (unitCost > 0) inv.cost = unitCost;
-      } else {
-        inv.stock = Math.max(0, Number((inv.stock - qty).toFixed(3)));
-      }
-
-      state.movements.unshift({
-        id: 'm-' + Date.now(),
-        date: new Date().toISOString(),
-        type,
-        itemName: inv.name,
-        qty,
-        unitCost,
-        totalCost: Number((qty * unitCost).toFixed(2)),
-        reason: reason || (type === 'ENTRADA' ? 'Compra / Reposición' : 'Salida manual'),
-        user: state.currentUser.name
-      });
-
-      saveLS();
-      closeModal();
-      render();
-      showToast('Movimiento de inventario registrado');
-    }
-
-    // --- Gestión de Usuarios ---
-    function addUser(e) {
-      e.preventDefault();
-      const name = document.getElementById('u-name').value.trim();
-      const username = document.getElementById('u-username').value.trim().toLowerCase();
-      const pin = document.getElementById('u-pin').value.replace(/\D/g, '').slice(0, 4);
-      const role = document.getElementById('u-role').value;
-      if (!name || !username || pin.length !== 4) return showToast('Completa nombre, usuario y PIN de 4 dígitos', 'error');
-      state.users.push({ id: 'u-' + Date.now(), name, username, pin, role });
-      saveLS();
-      render();
-      showToast(`Usuario "${name}" creado`);
-    }
-
-    function openEditUserModal(id) {
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      document.getElementById('modal-root').innerHTML = `
-        <div class="modal-backdrop">
-          <div class="modal-box">
-            <div class="modal-header">
-              <h3>Editar Usuario: ${u.name}</h3>
-              <button class="btn-secondary" onclick="closeModal()">✕</button>
-            </div>
-            <form class="form-grid" onsubmit="submitEditUser(event, '${u.id}')">
-              <div class="form-group">
-                <label>Nombre completo</label>
-                <input id="eu-name" required class="input-field" value="${u.name}" />
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Usuario</label>
-                  <input id="eu-user" required class="input-field" value="${u.username}" />
-                </div>
-                <div class="form-group">
-                  <label>PIN (4 dígitos)</label>
-                  <input id="eu-pin" required maxlength="4" class="input-field" value="${u.pin}" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Rol</label>
-                <select id="eu-role" class="input-field">
-                  <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>Administrador</option>
-                  <option value="CAJERO" ${u.role === 'CAJERO' ? 'selected' : ''}>Cajero</option>
-                </select>
-              </div>
-              <div class="form-row-2" style="margin-top:6px;">
-                <button type="button" class="btn-secondary" style="justify-content:center;" onclick="closeModal()">Cancelar</button>
-                <button type="submit" class="btn-primary">Guardar Cambios</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function submitEditUser(e, id) {
-      e.preventDefault();
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      const pin = document.getElementById('eu-pin').value.replace(/\D/g, '').slice(0, 4);
-      if (pin.length !== 4) return showToast('El PIN debe tener 4 dígitos', 'error');
-      u.name = document.getElementById('eu-name').value.trim();
-      u.username = document.getElementById('eu-user').value.trim().toLowerCase();
-      u.pin = pin;
-      u.role = document.getElementById('eu-role').value;
-      if (state.currentUser && state.currentUser.id === u.id) state.currentUser = u;
-      saveLS();
-      closeModal();
-      render();
-      showToast('Usuario actualizado');
-    }
-
-    function deleteUser(id) {
-      if (state.users.length <= 1) return showToast('Debe existir al menos un usuario', 'error');
-      if (state.currentUser && state.currentUser.id === id) return showToast('No puedes eliminar el usuario activo', 'error');
-      state.users = state.users.filter(u => u.id !== id);
-      saveLS();
-      render();
-      showToast('Usuario eliminado');
-    }
-
-    function updateCashOpening() {
-      const inp = document.getElementById('opening-cash-input');
-      const val = parseFloat(inp ? inp.value : '');
-      if (isNaN(val) || val < 0) return;
-      state.cashOpening = val;
-      saveLS();
-      render();
-      showToast('Base de caja actualizada');
-    }
-
-    // =========================================================================
-    // VISTAS HTML
-    // =========================================================================
-    function renderLogin() {
-      const selected = state.users.find(u => u.id === state.loginUserId) || state.users[0];
-      return `
-        <div class="login-wrapper">
-          <div class="login-card">
-            <div class="login-brand">
-              <div class="brand-icon">🍗</div>
-              <h1>PERICOS <span>POLLOS</span></h1>
-              <p>Sistema POS, Caja, Inventario y Roles • Bolivia (Bs)</p>
-            </div>
-
-            <div class="user-cards-grid">
-              ${state.users.map(u => `
-                <button type="button" class="user-card ${u.id === selected.id ? 'selected' : ''}" onclick="selectLoginUser('${u.id}')">
-                  <span class="user-card-name">${u.name}</span>
-                  <span class="user-card-role ${u.role === 'ADMIN' ? 'role-admin' : 'role-cajero'}">${u.role === 'ADMIN' ? 'Admin' : 'Cajero'}</span>
-                </button>
-              `).join('')}
-            </div>
-
-            <form class="pin-section" onsubmit="attemptLogin(event)">
-              <div class="pin-label">
-                <span>PIN de <strong>${selected.name}</strong></span>
-                <span>@${selected.username}</span>
-              </div>
-              <input
-                id="login-pin-input"
-                type="password"
-                inputmode="numeric"
-                maxlength="4"
-                placeholder="••••"
-                value="${state.loginPin}"
-                oninput="handlePinTyping(this.value)"
-                class="pin-input"
-                autocomplete="off"
-              />
-              <div class="numpad">
-                ${['1','2','3','4','5','6','7','8','9'].map(d => `<button type="button" onclick="pressPinDigit('${d}')">${d}</button>`).join('')}
-                <button type="button" class="num-action" onclick="clearPin(false)">Limpiar</button>
-                <button type="button" onclick="pressPinDigit('0')">0</button>
-                <button type="button" class="num-action" onclick="clearPin(true)">⌫</button>
-              </div>
-              <div id="login-error-msg" class="login-error">${state.loginError}</div>
-              <button type="submit" class="btn-primary">Ingresar a Pericos Pollos</button>
-            </form>
-
-            <div class="login-hint">
-              PIN por defecto → Admin (Iber, Victor, Pati): <strong>1234</strong> | Cajero (Victor): <strong>1111</strong>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPOS() {
-      const categories = ['Pollos', 'Guarniciones/Extras', 'Bebidas'];
-      const filtered = state.menu.filter(m => m.active !== false && m.category === state.posCategory);
-      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const itemCount = state.cart.reduce((s, c) => s + c.qty, 0);
-      const numericCash = parseFloat(state.cashReceived);
-      const insufficient = state.paymentMethod === 'EFECTIVO' && state.cashReceived !== '' && (isNaN(numericCash) || numericCash < total);
-      const change = !isNaN(numericCash) && numericCash >= total ? numericCash - total : 0;
-
-      return `
-        <div class="pos-layout">
+    <main>
+      <!-- TAB POS -->
+      <section id="tab-pos">
+        <div class="grid-pos">
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">🍗 Punto de Venta — Pericos Pollos</h2>
-                <p class="card-sub">Selecciona presa, preparación y toca los productos</p>
-              </div>
-            </div>
-
-            ${state.posCategory === 'Pollos' ? `
-              <div class="pref-box">
-                <div class="pref-row">
-                  <span class="pref-label">1. Presa / Corte:</span>
-                  <div class="chip-group">
-                    ${['Pecho/Ala', 'Pierna/Entrepierna', 'Sin pref.'].map(c => `
-                      <button type="button" class="chip ${state.cutPref === c ? 'active' : ''}" onclick="state.cutPref='${c}'; render();">${c}</button>
-                    `).join('')}
-                  </div>
-                </div>
-                <div class="pref-row">
-                  <span class="pref-label">2. Preparación:</span>
-                  <div class="chip-group">
-                    ${['Broaster', 'Spiedo/Brasa'].map(p => `
-                      <button type="button" class="chip ${state.prepPref === p ? 'active-dark' : ''}" onclick="state.prepPref='${p}'; render();">🔥 ${p}</button>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="cat-tabs">
-              ${categories.map(cat => `
-                <button type="button" class="cat-tab ${state.posCategory === cat ? 'active' : ''}" onclick="state.posCategory='${cat}'; render();">${cat}</button>
-              `).join('')}
-            </div>
-
-            <div class="products-grid">
-              ${filtered.map(prod => {
-                const qty = state.cart.filter(c => c.productId === prod.id).reduce((s, c) => s + c.qty, 0);
-                return `
-                  <button type="button" class="product-card ${prod.featured ? 'featured ' + (prod.tier || '') : ''}" onclick="addToCart('${prod.id}')">
-                    <div>
-                      <div class="product-top">
-                        <span class="product-cat">${prod.category === 'Pollos' ? 'Pollo' : prod.category === 'Bebidas' ? 'Bebida' : 'Extra'}</span>
-                        <span class="product-price">${prod.price} Bs</span>
-                      </div>
-                      <div class="product-name">${prod.name}</div>
-                      <div class="product-desc">${prod.desc || ''}</div>
-                    </div>
-                    ${qty > 0 ? `<span class="product-qty-badge">${qty}</span>` : ''}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="card cart-card">
-            <div class="cart-header">
-              <h2>🛒 Pedido Actual</h2>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="cart-count">${itemCount} ítem${itemCount === 1 ? '' : 's'}</span>
-                ${state.cart.length > 0 ? `<button onclick="clearCart()" style="color:#fca5a5; font-size:11px; font-weight:700;">Limpiar</button>` : ''}
-              </div>
-            </div>
-
-            <div class="cart-body">
-              <div class="toggle-grid">
-                <button type="button" class="toggle-btn ${state.orderType === 'MESA' ? 'active-dark' : ''}" onclick="state.orderType='MESA'; render();">🍽️ Para Mesa</button>
-                <button type="button" class="toggle-btn ${state.orderType === 'LLEVAR' ? 'active-orange' : ''}" onclick="state.orderType='LLEVAR'; render();">🛍️ Para Llevar</button>
-              </div>
-
-              ${state.orderType === 'MESA' ? `
-                <div class="chip-group" style="margin-bottom:8px;">
-                  ${['Mesa 1', 'Mesa 2', 'Mesa 3', 'Mesa 4', 'Mesa 5'].map(m => `
-                    <button type="button" class="chip ${state.tableNumber === m ? 'active-dark' : ''}" style="padding:4px 9px; font-size:11px;" onclick="state.tableNumber='${m}'; render();">${m}</button>
-                  `).join('')}
-                </div>
-              ` : ''}
-
-              <div class="cart-items">
-                ${state.cart.length === 0 ? `
-                  <div class="cart-empty">No hay productos agregados.<br/>Toca un combo de 16, 18 o 25 Bs para empezar.</div>
-                ` : state.cart.map(c => `
-                  <div class="cart-row">
-                    <div class="cart-item-info">
-                      <div class="cart-item-name">${c.name}</div>
-                      <div class="cart-item-meta">${fmtBs(c.price)} c/u${c.cut ? ` • ${c.cut} / ${c.prep}` : ''}</div>
-                    </div>
-                    <div class="qty-controls">
-                      <button type="button" class="qty-btn" onclick="changeCartQty('${c.key}', -1)">−</button>
-                      <span class="qty-val">${c.qty}</span>
-                      <button type="button" class="qty-btn" onclick="changeCartQty('${c.key}', 1)">+</button>
-                    </div>
-                    <div class="cart-item-total">${fmtBs(c.price * c.qty)}</div>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="total-row">
-                <span>TOTAL A COBRAR</span>
-                <strong>${fmtBs(total)}</strong>
-              </div>
-
-              <div class="toggle-grid">
-                <button type="button" class="toggle-btn ${state.paymentMethod === 'EFECTIVO' ? 'active-green' : ''}" onclick="state.paymentMethod='EFECTIVO'; render();">💵 Efectivo (Bs)</button>
-                <button type="button" class="toggle-btn ${state.paymentMethod === 'QR' ? 'active-blue' : ''}" onclick="state.paymentMethod='QR'; render();">📱 Transferencia QR</button>
-              </div>
-
-              ${state.paymentMethod === 'EFECTIVO' && total > 0 ? `
-                <div class="cash-box">
-                  <div class="cash-input-row">
-                    <label for="pos-cash-input">Efectivo recibido (Bs):</label>
-                    <input
-                      id="pos-cash-input"
-                      type="number"
-                      inputmode="decimal"
-                      step="any"
-                      min="0"
-                      placeholder="${total}"
-                      value="${state.cashReceived}"
-                      oninput="handleCashInput(this.value)"
-                      class="input-field input-money"
-                    />
-                  </div>
-                  <div class="quick-bills">
-                    <button type="button" class="bill-btn exact" onclick="setQuickBill(${total})">Exacto</button>
-                    <button type="button" class="bill-btn" onclick="setQuickBill(20)">20</button>
-                    <button type="button" class="bill-btn" onclick="setQuickBill(50)">50</button>
-                    <button type="button" class="bill-btn" onclick="setQuickBill(100)">100</button>
-                    <button type="button" class="bill-btn" onclick="setQuickBill(200)">200</button>
-                  </div>
-                  <div class="change-row">
-                    <span>Cambio / Vuelto:</span>
-                    <span id="pos-change-text" class="${insufficient ? 'text-danger' : 'text-success'}">
-                      ${insufficient ? 'Falta ' + fmtBs(total - numericCash) : fmtBs(change)}
-                    </span>
-                  </div>
-                </div>
-              ` : ''}
-
-              <button id="pos-checkout-btn" type="button" class="btn-primary" onclick="checkout()" ${state.cart.length === 0 || insufficient ? 'disabled' : ''}>
-                🧾 COBRAR Y EMITIR TICKET (${fmtBs(total)})
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderMenuManager() {
-      return `
-        <div class="two-col">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">➕ Añadir Nuevo Ítem</h2>
-                <p class="card-sub">Agrega pollos, extras o bebidas al catálogo</p>
-              </div>
-            </div>
-            <form class="form-grid" onsubmit="addMenuItem(event)">
-              <div class="form-group">
-                <label>Nombre del Producto</label>
-                <input id="new-menu-name" required class="input-field" placeholder="Ej. Combo Perico Especial" />
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Precio (Bs)</label>
-                  <input id="new-menu-price" type="number" step="any" min="0" required class="input-field" placeholder="22" />
-                </div>
-                <div class="form-group">
-                  <label>Categoría</label>
-                  <select id="new-menu-cat" class="input-field">
-                    <option value="Pollos">Pollos</option>
-                    <option value="Guarniciones/Extras">Guarniciones/Extras</option>
-                    <option value="Bebidas">Bebidas</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Descripción corta</label>
-                <input id="new-menu-desc" class="input-field" placeholder="Ej. Incluye papas y ensalada" />
-              </div>
-              <button type="submit" class="btn-primary">Agregar al Menú</button>
-            </form>
+            <h2>Menú Pericos Pollos</h2>
+            <div class="products-grid" id="products-list"></div>
           </div>
 
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">📋 Menú y Precios de Pericos Pollos</h2>
-                <p class="card-sub">Edita precios en línea, marca como agotado o elimina</p>
-              </div>
+            <h2>Pedido Actual</h2>
+            <div id="cart-items"></div>
+            <div class="field" style="margin-top:10px;">
+              <label>Nota para cocina (presa, para llevar, sin picante, etc.)</label>
+              <input id="order-note" type="text" placeholder="Ej: Pecho, para llevar" />
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th>Precio (Bs)</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${state.menu.map(item => `
-                    <tr>
-                      <td>
-                        <strong>${item.name}</strong><br/>
-                        <small class="text-muted">${item.desc || ''}</small>
-                      </td>
-                      <td><span class="badge badge-gray">${item.category}</span></td>
-                      <td>
-                        ${state.inlinePriceId === item.id ? `
-                          <div style="display:flex; gap:4px; align-items:center;">
-                            <input id="inline-price-${item.id}" type="number" step="any" class="input-field" style="width:76px; padding:5px 7px;" value="${item.price}" />
-                            <button class="btn-success" style="padding:5px 8px;" onclick="saveInlinePrice('${item.id}')">✓</button>
-                          </div>
-                        ` : `
-                          <button class="badge badge-amber" style="font-size:12px;" onclick="state.inlinePriceId='${item.id}'; render();">${fmtBs(item.price)} ✎</button>
-                        `}
-                      </td>
-                      <td>
-                        <button class="badge ${item.active !== false ? 'badge-green' : 'badge-red'}" onclick="toggleMenuActive('${item.id}')">
-                          ${item.active !== false ? 'Disponible' : 'Agotado'}
-                        </button>
-                      </td>
-                      <td>
-                        <button class="btn-danger-soft" onclick="deleteMenuItem('${item.id}')">Eliminar</button>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
+            <div class="total-box">
+              <span>Total:</span>
+              <span id="cart-total">0.00 Bs</span>
             </div>
+            <div class="field">
+              <label>Efectivo recibido (Bs)</label>
+              <input id="cash-received" type="text" inputmode="decimal" placeholder="0.00" oninput="actualizarCambio()" />
+            </div>
+            <div class="quick-money">
+              <button onclick="setEfectivo('exacto')">Exacto</button>
+              <button onclick="setEfectivo(20)">20 Bs</button>
+              <button onclick="setEfectivo(50)">50 Bs</button>
+              <button onclick="setEfectivo(100)">100 Bs</button>
+              <button onclick="setEfectivo(200)">200 Bs</button>
+            </div>
+            <div class="change-box" id="change-display">Cambio: 0.00 Bs</div>
+            <button class="btn-primary" onclick="cobrarYEnviar()">Cobrar y Enviar a Cocina</button>
           </div>
         </div>
-      `;
-    }
+      </section>
 
-    function renderInventory() {
-      const s = getSummary();
-      return `
-        <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-          <div class="kpi-card">
-            <div class="kpi-label">Valor en Almacén</div>
-            <div class="kpi-value">${fmtBs(s.stockValue)}</div>
-            <div class="kpi-note">Capital actual en insumos</div>
+      <!-- TAB COCINA -->
+      <section id="tab-cocina" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h2 style="margin:0;">Comandas en Cocina</h2>
+            <button class="btn-ghost" onclick="renderCocina()">Actualizar pedidos</button>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Insumos en Alerta</div>
-            <div class="kpi-value ${s.lowStockCount > 0 ? 'text-danger' : 'text-success'}">${s.lowStockCount}</div>
-            <div class="kpi-note">Con stock igual o menor al mínimo</div>
+          <div id="kitchen-orders" class="kitchen-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB CIERRE DE CAJA -->
+      <section id="tab-caja" class="hidden">
+        <div class="card">
+          <h2>Resumen del Turno Actual</h2>
+          <div class="stats-row" id="caja-stats"></div>
+          <div class="field" style="max-width:300px;">
+            <label>Efectivo físico contado en caja (Bs)</label>
+            <input id="caja-contado" type="text" inputmode="decimal" placeholder="Ej: 450.00" oninput="actualizarDiferenciaCaja()" />
           </div>
-          <div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
-            <button class="btn-success" onclick="openMovementModal('ENTRADA', '${state.inventory[0].id}')">➕ Registrar Compra / Entrada</button>
-            <button class="btn-secondary" style="justify-content:center;" onclick="openMovementModal('SALIDA', '${state.inventory[0].id}')">➖ Registrar Salida / Merma</button>
-          </div>
+          <div id="caja-diferencia" class="change-box" style="max-width:300px;">Diferencia: 0.00 Bs</div>
+          <button class="btn-danger" onclick="cerrarCaja()">Cerrar Caja y Ver Resumen</button>
         </div>
 
-        <div class="card" style="margin-bottom:18px;">
-          <div class="card-header">
-            <h2 class="card-title">📦 Inventario Actual de Insumos</h2>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Insumo</th>
-                  <th>Stock Actual</th>
-                  <th>Costo Unit.</th>
-                  <th>Valor Total</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${state.inventory.map(inv => `
-                  <tr>
-                    <td><strong>${inv.name}</strong></td>
-                    <td><strong>${inv.stock}</strong> ${inv.unit}</td>
-                    <td>${fmtBs(inv.cost)}</td>
-                    <td>${fmtBs(inv.stock * inv.cost)}</td>
-                    <td>
-                      <span class="badge ${inv.stock <= inv.min ? 'badge-red' : 'badge-green'}">
-                        ${inv.stock <= inv.min ? 'Stock Bajo' : 'Óptimo'}
-                      </span>
-                    </td>
-                    <td style="display:flex; gap:6px;">
-                      <button class="btn-secondary" style="padding:5px 9px;" onclick="openMovementModal('ENTRADA', '${inv.id}')">+ Entrada</button>
-                      <button class="btn-secondary" style="padding:5px 9px;" onclick="openMovementModal('SALIDA', '${inv.id}')">- Salida</button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+        <div id="ultimo-cierre-card" class="card hidden" style="border-color:#16a34a; background:#f0fdf4;">
+          <h3>✅ Resumen del Cierre de Caja</h3>
+          <div id="ultimo-cierre-detalle"></div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">🧾 Kardex (Últimos Movimientos)</h2>
+          <h3>Historial de Cierres</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Usuario</th>
+                  <th>Pedidos</th>
+                  <th>Total Vendido</th>
+                  <th>Contado</th>
+                  <th>Diferencia</th>
+                </tr>
+              </thead>
+              <tbody id="cierres-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB USUARIOS -->
+      <section id="tab-usuarios" class="hidden">
+        <div class="card">
+          <h2>Gestión de Usuarios y Roles</h2>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:12px;">
+            <input id="new-user" type="text" placeholder="Usuario (ej: maria)" />
+            <input id="new-name" type="text" placeholder="Nombre visible" />
+            <select id="new-role">
+              <option value="admin">Admin</option>
+              <option value="cajero">Cajero</option>
+              <option value="cocinera">Cocinera</option>
+            </select>
+            <input id="new-pin" type="password" inputmode="numeric" placeholder="PIN" />
+            <button class="btn-success" onclick="agregarUsuario()">Guardar Usuario</button>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Tipo</th>
-                  <th>Insumo</th>
-                  <th>Cant.</th>
-                  <th>Total</th>
-                  <th>Motivo / Usuario</th>
-                  <th>Fecha</th>
+                  <th>Usuario</th>
+                  <th>Nombre</th>
+                  <th>Rol</th>
+                  <th>PIN</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
-              <tbody>
-                ${state.movements.slice(0, 20).map(m => `
-                  <tr>
-                    <td>
-                      <span class="badge ${m.type === 'ENTRADA' ? 'badge-green' : m.type === 'VENTA_AUTO' ? 'badge-blue' : 'badge-amber'}">
-                        ${m.type === 'ENTRADA' ? 'COMPRA' : m.type === 'VENTA_AUTO' ? 'VENTA AUTO' : 'SALIDA'}
-                      </span>
-                    </td>
-                    <td><strong>${m.itemName}</strong></td>
-                    <td>${m.type === 'ENTRADA' ? '+' : '-'}${m.qty}</td>
-                    <td>${fmtBs(m.totalCost)}</td>
-                    <td>${m.reason} <small class="text-muted">(${m.user})</small></td>
-                    <td><small>${fmtDate(m.date)}</small></td>
-                  </tr>
-                `).join('')}
-              </tbody>
+              <tbody id="users-tbody"></tbody>
             </table>
           </div>
         </div>
-      `;
-    }
+      </section>
+    </main>
+  </div>
 
-    function renderCashRegister() {
-      const s = getSummary();
-      const counted = parseFloat(state.countedCash);
-      let diffHtml = '';
-      if (state.countedCash !== '' && !isNaN(counted)) {
-        const diff = counted - s.expectedCash;
-        if (Math.abs(diff) < 0.01) {
-          diffHtml = `<div class="diff-alert diff-ok"><span>✅ Caja Cuadrada Exacta</span><span>${fmtBs(0)}</span></div>`;
-        } else if (diff > 0) {
-          diffHtml = `<div class="diff-alert diff-over"><span>ℹ️ Sobrante en Caja</span><span>+${fmtBs(diff)}</span></div>`;
-        } else {
-          diffHtml = `<div class="diff-alert diff-short"><span>⚠️ Faltante en Caja</span><span>${fmtBs(diff)}</span></div>`;
-        }
+  <script>
+    const DB_KEY = 'pericos_pollos_v2';
+
+    const DEFAULT_DATA = {
+      users: [
+        { user: 'iber', name: 'Iber', role: 'admin', pin: '1234' },
+        { user: 'victor', name: 'Victor', role: 'admin', pin: '1234' },
+        { user: 'pati', name: 'Pati', role: 'admin', pin: '1234' },
+        { user: 'cajero_victor', name: 'Victor (Cajero)', role: 'cajero', pin: '1111' },
+        { user: 'cocinera', name: 'Cocinera', role: 'cocinera', pin: '2222' }
+      ],
+      products: [
+        { id: 1, name: 'Combo 16 Bs', price: 16 },
+        { id: 2, name: 'Combo 18 Bs', price: 18 },
+        { id: 3, name: 'Combo 25 Bs', price: 25 },
+        { id: 4, name: 'Porción de Papas', price: 8 },
+        { id: 5, name: 'Arroz extra', price: 5 },
+        { id: 6, name: 'Gaseosa personal', price: 7 },
+        { id: 7, name: 'Gaseosa 2L', price: 15 }
+      ],
+      orders: [],
+      cierres: [],
+      orderCounter: 1
+    };
+
+    let db = cargarDB();
+    let currentUser = null;
+    let cart = [];
+
+    function cargarDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
       }
-
-      return `
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Total Ventas Turno</div>
-            <div class="kpi-value">${fmtBs(s.totalSales)}</div>
-            <div class="kpi-note">${state.orders.length} pedidos registrados</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Ventas en Efectivo</div>
-            <div class="kpi-value text-success">${fmtBs(s.cashSales)}</div>
-            <div class="kpi-note">Dinero físico en gaveta</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Cobros por QR</div>
-            <div class="kpi-value" style="color:var(--info);">${fmtBs(s.qrSales)}</div>
-            <div class="kpi-note">Transferencias bancarias</div>
-          </div>
-          <div class="kpi-card dark">
-            <div class="kpi-label">Ganancia Estimada</div>
-            <div class="kpi-value">${fmtBs(s.estimatedProfit)}</div>
-            <div class="kpi-note">Ventas menos insumos usados</div>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">💰 Arqueo de Caja</h2>
-                <p class="card-sub">Responsable: ${state.currentUser.name}</p>
-              </div>
-            </div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Base Inicial de Caja (Bs)</label>
-                <div style="display:flex; gap:8px;">
-                  <input id="opening-cash-input" type="number" step="any" class="input-field" value="${state.cashOpening}" />
-                  <button class="btn-secondary" onclick="updateCashOpening()">Guardar</button>
-                </div>
-              </div>
-              <div style="padding:12px; background:var(--bg-warm); border:1px solid #fed7aa; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:13px; font-weight:800;">Efectivo esperado en caja:</span>
-                <strong style="font-size:18px; color:var(--primary-dark);">${fmtBs(s.expectedCash)}</strong>
-              </div>
-              <div class="form-group">
-                <label for="counted-cash-input">Efectivo físico contado (Bs)</label>
-                <input
-                  id="counted-cash-input"
-                  type="number"
-                  inputmode="decimal"
-                  step="any"
-                  min="0"
-                  placeholder="0.00"
-                  value="${state.countedCash}"
-                  oninput="handleCountedCashInput(this.value)"
-                  class="input-field"
-                  style="font-size:18px; font-weight:900;"
-                />
-              </div>
-              <div id="cash-diff-container">${diffHtml}</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">📜 Historial de Ventas</h2>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Ticket</th>
-                    <th>Hora</th>
-                    <th>Detalle</th>
-                    <th>Pago</th>
-                    <th>Total</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${state.orders.map(o => `
-                    <tr>
-                      <td><strong>${o.id}</strong></td>
-                      <td><small>${fmtTime(o.date)}</small></td>
-                      <td>
-                        <small>${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</small><br/>
-                        <small class="text-muted">${o.tableNumber} • ${o.cashier}</small>
-                      </td>
-                      <td><span class="badge ${o.paymentMethod === 'QR' ? 'badge-blue' : 'badge-green'}">${o.paymentMethod}</span></td>
-                      <td><strong>${fmtBs(o.total)}</strong></td>
-                      <td><button class="btn-secondary" style="padding:5px 8px;" onclick='openTicketModal(${JSON.stringify(o).replace(/'/g, "&apos;")})'>🖨️</button></td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
     }
 
-    function renderUsers() {
-      return `
-        <div class="two-col">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">➕ Crear Usuario / Rol</h2>
-                <p class="card-sub">Añade nuevos administradores o cajeros</p>
-              </div>
-            </div>
-            <form class="form-grid" onsubmit="addUser(event)">
-              <div class="form-group">
-                <label>Nombre completo</label>
-                <input id="u-name" required class="input-field" placeholder="Ej. Sofía" />
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>Usuario</label>
-                  <input id="u-username" required class="input-field" placeholder="sofia" />
-                </div>
-                <div class="form-group">
-                  <label>PIN (4 dígitos)</label>
-                  <input id="u-pin" required maxlength="4" class="input-field" placeholder="2222" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Rol</label>
-                <select id="u-role" class="input-field">
-                  <option value="CAJERO">Cajero</option>
-                  <option value="ADMIN">Administrador</option>
-                </select>
-              </div>
-              <button type="submit" class="btn-primary">Guardar Usuario</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">👥 Personal de Pericos Pollos</h2>
-            </div>
-            ${state.users.map(u => `
-              <div class="user-list-item">
-                <div>
-                  <strong style="font-size:14px;">${u.name}</strong>
-                  <span class="badge ${u.role === 'ADMIN' ? 'badge-amber' : 'badge-gray'}" style="margin-left:6px;">${u.role}</span><br/>
-                  <small class="text-muted">@${u.username} • PIN: <strong>${u.pin}</strong></small>
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button class="btn-secondary" onclick="openEditUserModal('${u.id}')">✏️ Editar</button>
-                  <button class="btn-danger-soft" onclick="deleteUser('${u.id}')">🗑 Eliminar</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
+    function guardarDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
     }
 
-    function render() {
-      const app = document.getElementById('app');
-      if (!state.currentUser) {
-        app.innerHTML = renderLogin();
+    // Escuchar cambios en otras pestañas (tiempo real en el mismo navegador)
+    window.addEventListener('storage', (e) => {
+      if (e.key === DB_KEY) {
+        db = cargarDB();
+        actualizarBadgeCocina();
+        if (!document.getElementById('tab-cocina').classList.contains('hidden')) renderCocina();
+        if (!document.getElementById('tab-caja').classList.contains('hidden')) renderCaja();
+      }
+    });
+
+    function iniciarSesion() {
+      const u = document.getElementById('login-user').value.trim().toLowerCase();
+      const p = document.getElementById('login-pin').value.trim();
+      const found = db.users.find(x => x.user.toLowerCase() === u && x.pin === p);
+      if (!found) {
+        document.getElementById('login-error').textContent = 'Usuario o PIN incorrecto.';
         return;
       }
+      currentUser = found;
+      document.getElementById('login-error').textContent = '';
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      document.getElementById('user-info').textContent = `${found.name} • Rol: ${found.role.toUpperCase()}`;
 
-      const isAdmin = state.currentUser.role === 'ADMIN';
-      const s = getSummary();
+      aplicarPermisosRol();
+      renderProductos();
+      renderCarrito();
+      renderCocina();
+      renderCaja();
+      renderUsuarios();
+      actualizarBadgeCocina();
 
-      if (!isAdmin && ['menu', 'inventory', 'users'].includes(state.activeTab)) {
-        state.activeTab = 'pos';
-      }
-
-      let content = '';
-      if (state.activeTab === 'pos') content = renderPOS();
-      else if (state.activeTab === 'cash') content = renderCashRegister();
-      else if (state.activeTab === 'menu') content = renderMenuManager();
-      else if (state.activeTab === 'inventory') content = renderInventory();
-      else if (state.activeTab === 'users') content = renderUsers();
-
-      app.innerHTML = `
-        <header class="topbar">
-          <div class="topbar-inner">
-            <div class="topbar-brand">
-              <div class="topbar-logo">🍗</div>
-              <div>
-                <div class="topbar-title">PERICOS <span>POLLOS</span></div>
-                <div class="topbar-sub">Control de Ventas, Caja e Inventario • Bs</div>
-              </div>
-            </div>
-            <div class="topbar-user">
-              <div class="user-pill">
-                <strong>${state.currentUser.name}</strong>
-                <small>${isAdmin ? 'Administrador' : 'Cajero'}</small>
-              </div>
-              <button class="btn-logout" onclick="logout()">🔒 Cambiar / Salir</button>
-            </div>
-          </div>
-          <nav class="nav-bar">
-            <div class="nav-inner">
-              <button class="nav-btn ${state.activeTab === 'pos' ? 'active' : ''}" onclick="state.activeTab='pos'; render();">🛒 Punto de Venta</button>
-              <button class="nav-btn ${state.activeTab === 'cash' ? 'active' : ''}" onclick="state.activeTab='cash'; render();">
-                💰 Caja e Ingresos <span class="nav-badge">${fmtBs(s.totalSales)}</span>
-              </button>
-              ${isAdmin ? `
-                <button class="nav-btn ${state.activeTab === 'menu' ? 'active' : ''}" onclick="state.activeTab='menu'; render();">📋 Menú y Extras</button>
-                <button class="nav-btn ${state.activeTab === 'inventory' ? 'active' : ''}" onclick="state.activeTab='inventory'; render();">
-                  📦 Inventario ${s.lowStockCount > 0 ? `<span class="nav-badge alert">${s.lowStockCount}</span>` : ''}
-                </button>
-                <button class="nav-btn ${state.activeTab === 'users' ? 'active' : ''}" onclick="state.activeTab='users'; render();">👥 Roles y Usuarios</button>
-              ` : ''}
-            </div>
-          </nav>
-        </header>
-        <main class="main-container">${content}</main>
-      `;
+      if (found.role === 'cocinera') cambiarTab('cocina');
+      else cambiarTab('pos');
     }
 
-    // Iniciar aplicación
-    window.addEventListener('DOMContentLoaded', render);
-    render();
+    function cerrarSesion() {
+      currentUser = null;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-pin').value = '';
+    }
+
+    function aplicarPermisosRol() {
+      const r = currentUser.role;
+      document.querySelector('[data-tab="pos"]').classList.toggle('hidden', r === 'cocinera');
+      document.querySelector('[data-tab="caja"]').classList.toggle('hidden', r === 'cocinera');
+      document.querySelector('[data-tab="usuarios"]').classList.toggle('hidden', r !== 'admin');
+    }
+
+    function cambiarTab(tab) {
+      ['pos', 'cocina', 'caja', 'usuarios'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.querySelector(`[data-tab="${t}"]`);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      if (tab === 'cocina') renderCocina();
+      if (tab === 'caja') renderCaja();
+      if (tab === 'usuarios') renderUsuarios();
+    }
+
+    // POS
+    function renderProductos() {
+      const el = document.getElementById('products-list');
+      el.innerHTML = db.products.map(p => `
+        <button class="prod-btn" onclick="agregarAlCarrito(${p.id})">
+          <span class="prod-name">${p.name}</span>
+          <span class="prod-price">${p.price.toFixed(2)} Bs</span>
+        </button>
+      `).join('');
+    }
+
+    function agregarAlCarrito(id) {
+      const prod = db.products.find(p => p.id === id);
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty++;
+      else cart.push({ ...prod, qty: 1 });
+      renderCarrito();
+    }
+
+    function cambiarQty(id, delta) {
+      const idx = cart.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCarrito();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+    }
+
+    function renderCarrito() {
+      const el = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        el.innerHTML = '<p style="color:#64748b; font-size:14px;">No hay productos agregados.</p>';
+      } else {
+        el.innerHTML = cart.map(i => `
+          <div class="cart-item">
+            <div>
+              <strong>${i.name}</strong><br/>
+              <small style="color:#64748b;">${i.price.toFixed(2)} Bs c/u</small>
+            </div>
+            <div class="qty-controls">
+              <button onclick="cambiarQty(${i.id}, -1)">-</button>
+              <span>${i.qty}</span>
+              <button onclick="cambiarQty(${i.id}, 1)">+</button>
+              <strong>${(i.price * i.qty).toFixed(2)}</strong>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('cart-total').textContent = `${getCartTotal().toFixed(2)} Bs`;
+      actualizarCambio();
+    }
+
+    function parseMonto(val) {
+      return parseFloat(String(val || '').replace(',', '.')) || 0;
+    }
+
+    function setEfectivo(monto) {
+      const input = document.getElementById('cash-received');
+      input.value = monto === 'exacto' ? getCartTotal().toFixed(2) : Number(monto).toFixed(2);
+      actualizarCambio();
+    }
+
+    function actualizarCambio() {
+      const total = getCartTotal();
+      const rec = parseMonto(document.getElementById('cash-received').value);
+      const cambio = rec - total;
+      const box = document.getElementById('change-display');
+      if (rec === 0 && total > 0) {
+        box.textContent = 'Cambio: 0.00 Bs';
+        box.style.background = '#f8fafc';
+        box.style.color = '#334155';
+      } else if (cambio < 0) {
+        box.textContent = `Falta: ${Math.abs(cambio).toFixed(2)} Bs`;
+        box.style.background = '#fef2f2';
+        box.style.color = '#991b1b';
+      } else {
+        box.textContent = `Cambio: ${cambio.toFixed(2)} Bs`;
+        box.style.background = '#f0fdf4';
+        box.style.color = '#166534';
+      }
+    }
+
+    function cobrarYEnviar() {
+      const total = getCartTotal();
+      if (total <= 0) return alert('Agrega al menos un producto al pedido.');
+      const recibido = parseMonto(document.getElementById('cash-received').value);
+      if (recibido < total) return alert('El efectivo recibido es menor al total.');
+
+      const nota = document.getElementById('order-note').value.trim();
+      const nuevoPedido = {
+        id: db.orderCounter++,
+        fecha: new Date().toLocaleString('es-BO'),
+        hora: new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }),
+        cajero: currentUser.name,
+        items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty })),
+        note: nota,
+        total,
+        recibido,
+        cambio: recibido - total,
+        status: 'pendiente', // pendiente -> preparando -> listo
+        cerrado: false
+      };
+
+      db.orders.unshift(nuevoPedido);
+      guardarDB();
+
+      alert(`Pedido #${nuevoPedido.id} cobrado (${total.toFixed(2)} Bs) y enviado a cocina.`);
+      cart = [];
+      document.getElementById('order-note').value = '';
+      document.getElementById('cash-received').value = '';
+      renderCarrito();
+      actualizarBadgeCocina();
+      renderCocina();
+      renderCaja();
+    }
+
+    // COCINA
+    function actualizarBadgeCocina() {
+      const count = db.orders.filter(o => o.status !== 'listo').length;
+      document.getElementById('count-pendientes').textContent = count;
+    }
+
+    function renderCocina() {
+      const el = document.getElementById('kitchen-orders');
+      if (db.orders.length === 0) {
+        el.innerHTML = '<p style="color:#64748b;">Aún no hay pedidos en cocina.</p>';
+        return;
+      }
+      el.innerHTML = db.orders.slice(0, 30).map(o => `
+        <div class="order-card ${o.status}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Pedido #${o.id}</strong>
+            <span class="badge ${o.status}">${o.status.toUpperCase()}</span>
+          </div>
+          <small style="color:#64748b;">Hora: ${o.hora} • Caja: ${o.cajero}</small>
+          <ul style="margin:6px 0; padding-left:18px; font-size:14px;">
+            ${o.items.map(i => `<li><strong>${i.qty}x</strong> ${i.name}</li>`).join('')}
+          </ul>
+          ${o.note ? `<div style="font-size:13px; background:#fff; padding:6px 8px; border-radius:8px; border:1px dashed #cbd5e1;">📝 ${o.note}</div>` : ''}
+          <div style="display:flex; gap:8px; margin-top:auto;">
+            ${o.status === 'pendiente' ? `<button class="btn-info" style="flex:1" onclick="cambiarEstadoPedido(${o.id}, 'preparando')">Preparar</button>` : ''}
+            ${o.status !== 'listo' ? `<button class="btn-success" style="flex:1" onclick="cambiarEstadoPedido(${o.id}, 'listo')">Listo / Entregado</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cambiarEstadoPedido(id, nuevoEstado) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = nuevoEstado;
+      guardarDB();
+      actualizarBadgeCocina();
+      renderCocina();
+    }
+
+    // CAJA Y CIERRE
+    function getPedidosTurno() {
+      return db.orders.filter(o => !o.cerrado);
+    }
+
+    function renderCaja() {
+      const turno = getPedidosTurno();
+      const totalVendido = turno.reduce((acc, o) => acc + o.total, 0);
+      const cantidadPedidos = turno.length;
+
+      document.getElementById('caja-stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Pedidos del turno</div>
+          <div class="stat-val">${cantidadPedidos}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total vendido (esperado)</div>
+          <div class="stat-val">${totalVendido.toFixed(2)} Bs</div>
+        </div>
+      `;
+      actualizarDiferenciaCaja();
+
+      const tbody = document.getElementById('cierres-tbody');
+      tbody.innerHTML = db.cierres.map(c => `
+        <tr>
+          <td>${c.fecha}</td>
+          <td>${c.usuario}</td>
+          <td>${c.pedidos}</td>
+          <td><strong>${c.total.toFixed(2)} Bs</strong></td>
+          <td>${c.contado.toFixed(2)} Bs</td>
+          <td style="color:${c.diferencia < 0 ? '#dc2626' : '#16a34a'}; font-weight:700;">${c.diferencia.toFixed(2)} Bs</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="color:#64748b;">Aún no hay cierres registrados.</td></tr>';
+    }
+
+    function actualizarDiferenciaCaja() {
+      const esperado = getPedidosTurno().reduce((acc, o) => acc + o.total, 0);
+      const contado = parseMonto(document.getElementById('caja-contado').value);
+      const diff = contado - esperado;
+      const box = document.getElementById('caja-diferencia');
+      box.textContent = `Diferencia: ${diff.toFixed(2)} Bs ${diff === 0 ? '(Cuadrado)' : diff > 0 ? '(Sobrante)' : '(Faltante)'}`;
+      box.style.background = diff < 0 ? '#fef2f2' : '#f0fdf4';
+      box.style.color = diff < 0 ? '#991b1b' : '#166534';
+    }
+
+    function cerrarCaja() {
+      const turno = getPedidosTurno();
+      if (turno.length === 0) return alert('No hay ventas pendientes para cerrar caja.');
+
+      const esperado = turno.reduce((acc, o) => acc + o.total, 0);
+      const contado = parseMonto(document.getElementById('caja-contado').value);
+      const diferencia = contado - esperado;
+
+      // Desglose por producto
+      const resumenItems = {};
+      turno.forEach(o => {
+        o.items.forEach(i => {
+          resumenItems[i.name] = (resumenItems[i.name] || 0) + i.qty;
+        });
+        o.cerrado = true;
+      });
+
+      const cierre = {
+        fecha: new Date().toLocaleString('es-BO'),
+        usuario: currentUser.name,
+        pedidos: turno.length,
+        total: esperado,
+        contado,
+        diferencia,
+        resumenItems
+      };
+
+      db.cierres.unshift(cierre);
+      guardarDB();
+
+      const card = document.getElementById('ultimo-cierre-card');
+      card.classList.remove('hidden');
+      document.getElementById('ultimo-cierre-detalle').innerHTML = `
+        <p><strong>Total vendido:</strong> ${cierre.total.toFixed(2)} Bs (${cierre.pedidos} pedidos)</p>
+        <p><strong>Efectivo contado:</strong> ${cierre.contado.toFixed(2)} Bs | <strong>Diferencia:</strong> ${cierre.diferencia.toFixed(2)} Bs</p>
+        <p><strong>Productos vendidos:</strong></p>
+        <ul>
+          ${Object.entries(cierre.resumenItems).map(([k, v]) => `<li>${v}x ${k}</li>`).join('')}
+        </ul>
+      `;
+
+      document.getElementById('caja-contado').value = '';
+      renderCaja();
+    }
+
+    // USUARIOS
+    function renderUsuarios() {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = db.users.map((u, idx) => `
+        <tr>
+          <td><code>${u.user}</code></td>
+          <td>${u.name}</td>
+          <td>${u.role}</td>
+          <td>${u.pin}</td>
+          <td><button class="btn-danger" style="padding:5px 10px; font-size:12px;" onclick="eliminarUsuario(${idx})">Eliminar</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function agregarUsuario() {
+      const user = document.getElementById('new-user').value.trim().toLowerCase();
+      const name = document.getElementById('new-name').value.trim();
+      const role = document.getElementById('new-role').value;
+      const pin = document.getElementById('new-pin').value.trim();
+      if (!user || !name || !pin) return alert('Completa todos los campos.');
+      db.users.push({ user, name, role, pin });
+      guardarDB();
+      document.getElementById('new-user').value = '';
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-pin').value = '';
+      renderUsuarios();
+    }
+
+    function eliminarUsuario(idx) {
+      if (db.users.length <= 1) return;
+      db.users.splice(idx, 1);
+      guardarDB();
+      renderUsuarios();
+    }
   </script>
 </body>
 </html>
